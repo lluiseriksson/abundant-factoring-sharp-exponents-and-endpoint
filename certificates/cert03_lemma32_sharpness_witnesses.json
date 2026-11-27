@@ -1,0 +1,60 @@
+{
+  "cases": [
+    {
+      "ceil_log2_w": 4,
+      "gap_to_ceil_log2": 3,
+      "last_failing_J": 1,
+      "p": 5,
+      "w": 10
+    },
+    {
+      "ceil_log2_w": 6,
+      "gap_to_ceil_log2": 3,
+      "last_failing_J": 3,
+      "p": 17,
+      "w": 34
+    },
+    {
+      "ceil_log2_w": 6,
+      "gap_to_ceil_log2": 3,
+      "last_failing_J": 3,
+      "p": 31,
+      "w": 62
+    },
+    {
+      "ceil_log2_w": 7,
+      "gap_to_ceil_log2": 3,
+      "last_failing_J": 4,
+      "p": 61,
+      "w": 122
+    },
+    {
+      "ceil_log2_w": 8,
+      "gap_to_ceil_log2": 3,
+      "last_failing_J": 5,
+      "p": 127,
+      "w": 254
+    },
+    {
+      "ceil_log2_w": 10,
+      "gap_to_ceil_log2": 3,
+      "last_failing_J": 7,
+      "p": 257,
+      "w": 514
+    },
+    {
+      "ceil_log2_w": 10,
+      "gap_to_ceil_log2": 3,
+      "last_failing_J": 7,
+      "p": 509,
+      "w": 1018
+    },
+    {
+      "ceil_log2_w": 11,
+      "gap_to_ceil_log2": 3,
+      "last_failing_J": 8,
+      "p": 1021,
+      "w": 2042
+    }
+  ]
+}

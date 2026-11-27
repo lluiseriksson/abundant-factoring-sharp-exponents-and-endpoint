@@ -1,0 +1,50 @@
+{
+  "cases": [
+    {
+      "ell": 2,
+      "exact_Vinv_inf_norm": "102",
+      "holds": true,
+      "spec": [
+        101,
+        103
+      ],
+      "theorem_upper_bound": "404"
+    },
+    {
+      "ell": 3,
+      "exact_Vinv_inf_norm": "10115/19",
+      "holds": true,
+      "spec": [
+        16,
+        17,
+        19
+      ],
+      "theorem_upper_bound": "4352"
+    },
+    {
+      "ell": 4,
+      "exact_Vinv_inf_norm": "196520/361",
+      "holds": true,
+      "spec": [
+        11,
+        13,
+        17,
+        19
+      ],
+      "theorem_upper_bound": "77792"
+    },
+    {
+      "ell": 5,
+      "exact_Vinv_inf_norm": "8266860/2197",
+      "holds": true,
+      "spec": [
+        7,
+        8,
+        9,
+        11,
+        13
+      ],
+      "theorem_upper_bound": "354816"
+    }
+  ]
+}

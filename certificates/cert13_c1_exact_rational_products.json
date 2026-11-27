@@ -1,0 +1,28 @@
+{
+  "samples": [
+    {
+      "I_less_than_2": true,
+      "conservative_e_y2_bits": 144,
+      "two_minus_I_num_bits": 106,
+      "w_upper": 107,
+      "y": 10,
+      "z_bit_length": 141
+    },
+    {
+      "I_less_than_2": true,
+      "conservative_e_y2_bits": 576,
+      "two_minus_I_num_bits": 453,
+      "w_upper": 433,
+      "y": 20,
+      "z_bit_length": 569
+    },
+    {
+      "I_less_than_2": true,
+      "conservative_e_y2_bits": 1297,
+      "two_minus_I_num_bits": 1031,
+      "w_upper": 947,
+      "y": 30,
+      "z_bit_length": 1293
+    }
+  ]
+}

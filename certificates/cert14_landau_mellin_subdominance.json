@@ -1,0 +1,65 @@
+{
+  "amgm_sqrt2_optimality_checks": [
+    {
+      "alpha": "1/1",
+      "sq_ge_2": true
+    },
+    {
+      "alpha": "14/10",
+      "sq_ge_2": true
+    },
+    {
+      "alpha": "141/100",
+      "sq_ge_2": true
+    },
+    {
+      "alpha": "3/2",
+      "sq_ge_2": true
+    },
+    {
+      "alpha": "2/1",
+      "sq_ge_2": true
+    },
+    {
+      "alpha": "5/2",
+      "sq_ge_2": true
+    }
+  ],
+  "theta_in_half_to_one_checks": [
+    {
+      "Theta": "51/100",
+      "chebyshev_bias_exp": "-1/2",
+      "oscillation_exp": "-49/100",
+      "subdominance_strict": true,
+      "upper_cutoff_exp": "-49/50"
+    },
+    {
+      "Theta": "2/3",
+      "chebyshev_bias_exp": "-1/2",
+      "oscillation_exp": "-1/3",
+      "subdominance_strict": true,
+      "upper_cutoff_exp": "-2/3"
+    },
+    {
+      "Theta": "3/4",
+      "chebyshev_bias_exp": "-1/2",
+      "oscillation_exp": "-1/4",
+      "subdominance_strict": true,
+      "upper_cutoff_exp": "-1/2"
+    },
+    {
+      "Theta": "7/8",
+      "chebyshev_bias_exp": "-1/2",
+      "oscillation_exp": "-1/8",
+      "subdominance_strict": true,
+      "upper_cutoff_exp": "-1/4"
+    },
+    {
+      "Theta": "99/100",
+      "chebyshev_bias_exp": "-1/2",
+      "oscillation_exp": "-1/100",
+      "subdominance_strict": true,
+      "upper_cutoff_exp": "-1/50"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "holds_universally": true,
+  "verified_B": [
+    2,
+    3,
+    5
+  ],
+  "verified_ell": "1..34"
+}

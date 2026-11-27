@@ -1,0 +1,7 @@
+{
+  "argmax_ell": 13,
+  "decay_ratio_at_14": "270/343",
+  "max_exact": "1146075899904/625",
+  "monotone_decreasing_from_ell": 14,
+  "strictly_less_than_2_pow_31": true
+}

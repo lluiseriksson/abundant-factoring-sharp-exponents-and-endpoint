@@ -1,0 +1,53 @@
+{
+  "asymptotic_J_reduction": "19",
+  "asymptotic_query_bitlength_reduction": "361",
+  "bit_length_table": [
+    {
+      "J_2q": 18369,
+      "J_3q": 12492,
+      "J_shunia": 202800,
+      "M_bits": 64,
+      "ratio_shunia_over_3q": "16900/1041"
+    },
+    {
+      "J_2q": 69505,
+      "J_3q": 45677,
+      "J_shunia": 798768,
+      "M_bits": 128,
+      "ratio_shunia_over_3q": "798768/45677"
+    },
+    {
+      "J_2q": 270081,
+      "J_3q": 174135,
+      "J_shunia": 3170352,
+      "M_bits": 256,
+      "ratio_shunia_over_3q": "1056784/58045"
+    },
+    {
+      "J_2q": 1064449,
+      "J_3q": 679399,
+      "J_shunia": 12632112,
+      "M_bits": 512,
+      "ratio_shunia_over_3q": "12632112/679399"
+    },
+    {
+      "J_2q": 4226049,
+      "J_3q": 2683313,
+      "J_shunia": 50430000,
+      "M_bits": 1024,
+      "ratio_shunia_over_3q": "50430000/2683313"
+    },
+    {
+      "J_2q": 16840705,
+      "J_3q": 10664692,
+      "J_shunia": 201523248,
+      "M_bits": 2048,
+      "ratio_shunia_over_3q": "50380812/2666173"
+    }
+  ],
+  "exact_2_pow_19": 524288,
+  "exact_3_pow_12": 531441,
+  "leading_constant_2q": "4",
+  "leading_constant_3q": "48/19",
+  "leading_constant_shunia": "48"
+}

@@ -1,0 +1,7 @@
+{
+  "count_verified": 499,
+  "improvement_factor": 16,
+  "shunia_threshold": "16 * ceil(log_2 n)",
+  "threshold_formula": "J = max(2, ceil(log_2 w))",
+  "w_range_verified": "2..500"
+}

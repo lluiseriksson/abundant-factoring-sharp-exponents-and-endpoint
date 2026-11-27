@@ -1,0 +1,72 @@
+{
+  "cases": [
+    {
+      "J_linear": 66,
+      "J_shunia": 10800,
+      "M": 14,
+      "n": 10403,
+      "recovered": [
+        [
+          101,
+          1
+        ],
+        [
+          103,
+          1
+        ]
+      ],
+      "samples_used": 4
+    },
+    {
+      "J_linear": 90,
+      "J_shunia": 21168,
+      "M": 20,
+      "n": 1022117,
+      "recovered": [
+        [
+          1009,
+          1
+        ],
+        [
+          1013,
+          1
+        ]
+      ],
+      "samples_used": 4
+    },
+    {
+      "J_linear": 78,
+      "J_shunia": 15552,
+      "M": 17,
+      "n": 123823,
+      "recovered": [
+        [
+          7,
+          3
+        ],
+        [
+          19,
+          2
+        ]
+      ],
+      "samples_used": 4
+    },
+    {
+      "J_linear": 94,
+      "J_shunia": 23232,
+      "M": 21,
+      "n": 1055744,
+      "recovered": [
+        [
+          2,
+          10
+        ],
+        [
+          1031,
+          1
+        ]
+      ],
+      "samples_used": 4
+    }
+  ]
+}

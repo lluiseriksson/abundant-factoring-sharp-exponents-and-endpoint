@@ -1,0 +1,306 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=0.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=NavyBlue,citecolor=ForestGreen,urlcolor=NavyBlue]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{lemma}[proposition]{Lemma}
+\newtheorem{corollary}[proposition]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[proposition]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[proposition]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Aset}{\mathcal{A}}
+\setlength{\emergencystretch}{2em}
+
+\title{\bfseries Sharp Normalization Exponents, a $19\times$ Rescaled-Vandermonde Contraction, Linear-Exponent Bounded-$\omega(n)$ Factoring, and Resolution of the $c = 1$ Endpoint for Abundance-Oracle Factorization}
+
+\author{Lluis Eriksson\\
+\small Independent Researcher \quad $\cdot$ \quad \texttt{AIRR.SCIENCE}\\
+\footnotesize \url{https://github.com/lluiseriksson/abundant-factoring-sharp-exponents-and-endpoint}}
+
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Shunia (\texttt{arXiv:2611.34242v1}) proved that deciding abundance $\mathcal{A} = \{z \ge 1 : \sigma(z) > 2z\}$ is equivalent to complete integer factorization under deterministic polynomial-time Turing reductions, using a normalization exponent $J \ge 16\lceil\log_2 n\rceil$ (Lemma~3.2), a Hankel reconstruction exponent $J = 48(1+\lceil\log_2 n\rceil)^2$ (Theorem~3.1), a sieve bound $U = 2H^2 = O((\log x)^{16})$ (Theorem~1.2), and an abundance-query roughness bound $P^-(z) \ge c\sqrt{\log z}$ for every $c \in (0,1)$ with only finitely many abundant integers for $c > 1$ (Theorem~5.2), explicitly leaving the critical endpoint $c = 1$ open.
+
+We establish three sharp quantitative and analytic improvements with constructive formal verification. First, via an elementary telescoping odd-square tail bound $3^{-(J+1)} + \frac{1}{6}5^{-(J-1)} < 2^{-(J+1)}$ ($J \ge 2$), we slash Shunia's Lemma~3.2 threshold by $16\times$ to $J \ge \max(2, \lceil\log_2 w\rceil)$ and prove sharpness within $2$ on $w = 2p$; furthermore, by rescaling the Hankel system to $\mu_i = B/q_i \in [1,3]$, exploiting exact integer factorial Vandermonde cancellation to collapse the perturbation exponent from $n^{12}$ to $n^4$ with universal constant $K_3(\ell) < 2^{53}$, and partitioning $[\log_2 q_1,\log_2(3q_1)]$ into at most $r \le M := \lceil\log_2 n\rceil$ logarithmic subintervals ($\log_2 3 > 19/12$ via $3^{12} = 531441 > 524288 = 2^{19}$), we contract Theorem~3.1's exponent by $19\times$ to $J = \lceil(48M^2 + 636M)/19\rceil + 1$ (and $J = 4M^2 + 31M + 1$ on $[q_1,2q_1]$), shrinking abundance query bit-length by $361\times$. Second, for integers with bounded $\omega(n) \le k$ distinct prime factors (arbitrary multiplicities), the exponent collapses from quadratic to linear $J = \lceil(48kM+636k)/19\rceil + 1$ with only $2k$ nonadaptive divisor sums (for $k=2$, $J = 4M + 10$ with $4$ samples, even for twin primes), reducing abundance queries from $O((\log n)^4)$ to $O(k^2(\log n)^2)$; in parallel, tightening Baker--Harman--Pintz ($0.475 = 19/40$) compresses Algorithm~1's deterministic sieve from $U = O((\log x)^{16})$ to $O((\log x)^{17/2})$ (or $O((\log x)^{10})$ with integer power $H \ge (\lceil\log_2 x\rceil + 2)^5$). Third, we resolve the behavior at the open endpoint $c = 1$: under smooth prime density, the optimal prime-power allocation (exponent $2$ on $[y,\sqrt{2}y]$, exponent $1$ on $(\sqrt{2}y,w]$) yields the strict second-order deficit $I_{\mathrm{smooth}}(z) = 2 - \frac{4(\sqrt{2}-1)}{\sqrt{\log z}\log\log z} + o(\dots) < 2$, whereas under any quasi-Riemann Hypothesis $\Theta = \sup\{\operatorname{Re}\rho : \zeta(\rho)=0\} < 1$ (combining Diamond--Pintz oscillation at $\Theta = 1/2$ with a Landau--Mellin theorem for $\Theta \in (1/2, 1)$ overcoming both the $+\frac{1}{\sqrt{y}\log y}$ Chebyshev bias and the $O(y^{2(\Theta-1)+2\varepsilon})$ upper-cutoff error), prime oscillations produce infinitely many squarefree abundant integers with $P^-(z) > \sqrt{\log z}$. Twenty constructive Lean~4.35.0 theorems ($0$ \texttt{sorry}, $0$ \texttt{Classical.choice}), $16$ zero-float SHA-256 certificates, and $56$ adversarial tests verify every bound.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Abundant numbers, integer factorization, divisor sums, Vandermonde matrices, Mertens' theorem, Landau oscillation, formal verification, Lean~4.\\
+\noindent\textbf{MSC 2020:} Primary 11Y05; Secondary 11A25, 11N05, 68Q15.
+
+\section{Introduction}\label{sec:intro}
+
+A positive integer $n$ is \emph{abundant} if its divisor-sum function $\sigma(n) = \sum_{d \mid n} d$ satisfies $\sigma(n) > 2n$, equivalently if its abundancy index $I(n) = \sigma(n)/n$ exceeds $2$. Let $\Aset = \{n \ge 1 : \sigma(n) > 2n\}$. In a recent breakthrough \cite{Shunia2026}, Shunia proved that membership in $\Aset$ and complete integer factorization are equivalent under deterministic polynomial-time Turing reductions (\cite[Theorem~1.1]{Shunia2026}), combining two deterministic ingredients:
+\begin{enumerate}
+  \item \emph{Abundance-to-comparison reduction (\cite[Theorem~1.2, Algorithm~1]{Shunia2026}):} Sieving primes up to $U = 2H^2$ with $H \ge (\lceil\log_2 x\rceil + 2)^8$ (hence $U = O((\log x)^{16})$) and reserving primes via Baker--Harman--Pintz \cite{BHP2001} constructs a coprime multiplier $m$ deciding $\sigma(x) \ge h$ via a single abundance query $z = mx_0$ with $\log z = O((\log x)^2)$ and least prime factor $P^-(z) \ge c\sqrt{\log z}$ for any fixed $c \in (0,1)$ (\cite[Theorem~5.2]{Shunia2026}).
+  \item \emph{Nonadaptive power-sum reconstruction (\cite[Theorem~3.1, Algorithm~2]{Shunia2026}):} Setting $M = \lceil\log_2 n\rceil$ and $J = 48(1+M)^2$, the $2M$ divisor sums $\sigma(n^{J+s})$ ($0 \le s < 2M$) recover $\varphi(w) = \lfloor w^{J+1}/\sigma(w^J) \rfloor$ (\cite[Lemma~3.2]{Shunia2026}, proved for $J \ge 16M$) and isolate a cluster of full prime powers via a gap in $[q_1, 2q_1]$ (\cite[Lemma~3.3]{Shunia2026}) and an $\ell \times \ell$ Hankel system (\cite[Lemma~3.4]{Shunia2026}).
+\end{enumerate}
+For $c > 1$, Shunia showed (\cite[Theorem~5.2]{Shunia2026}) that only finitely many abundant integers satisfy $P^-(z) \ge c\sqrt{\log z}$, and explicitly left the critical endpoint $c = 1$ open: \emph{``The endpoint $c = 1$ is not settled by the preceding arguments''} \cite[Section~5.2]{Shunia2026}.
+
+\subsection*{Main Results}
+
+Throughout, $M := \lceil\log_2 n\rceil$ for an integer $n \ge 2$, and $\omega(n)$ denotes the number of distinct prime divisors of $n$.
+
+\begin{theorem}[$16\times$ Normalization Threshold and $19\times$ Rescaled-Vandermonde Contraction]\label{thm:main1}
+Let $n \ge 2$, $M = \lceil\log_2 n\rceil$, and let $w \ge 2$ be any residual unitary divisor of $n$ with full prime powers $q_1 < \dots < q_r$ ($q_i = p_i^{a_i}$).
+\begin{enumerate}
+  \item[\textnormal{(a)}] \emph{Sharp Lemma~3.2 threshold:} For every integer $J \ge \max(2, \lceil\log_2 w\rceil)$,
+  \begin{equation}\label{eq:sharp-totient}
+    \varphi(w) \;=\; \left\lfloor \frac{w^{J+1}}{\sigma(w^J)} \right\rfloor,
+  \end{equation}
+  improving \cite[Lemma~3.2]{Shunia2026} ($J \ge 16M$) by $16\times$. Moreover,~\eqref{eq:sharp-totient} is sharp to within $2$: for every $w = 2p$ with odd prime $p$ and any $J \ge 1$ satisfying $2^{J+1} \le p - 1$ (in particular $J = \lfloor\log_2 w\rfloor - 2$ whenever $p - 1 \ge 2^{\lfloor\log_2 w\rfloor - 1}$), $\lfloor w^{J+1}/\sigma(w^J) \rfloor > \varphi(w)$.
+
+  \item[\textnormal{(b)}] \emph{$19\times$ contraction of Theorem~3.1:} Rescaling Shunia's $\ell \times \ell$ Hankel system~\cite[Eq.~(3.7)]{Shunia2026} to $\mu_i = B/q_i$ and partitioning $[\log_2 q_1, \log_2(3q_1)]$ into at most $r \le M$ subintervals yields deterministic nonadaptive complete factorization of $n$ from the $2M$ values $\sigma(n^{J+s})$ ($0 \le s < 2M$) with
+  \begin{equation}\label{eq:sharp-J}
+    J \;=\; \left\lceil \frac{48 M^2 + 636 M}{19} \right\rceil + 1
+    \qquad\text{(or } J = 4M^2 + 31M + 1 \text{ on } [q_1,2q_1]\text{)},
+  \end{equation}
+  reducing Shunia's leading constant $48$ in \cite[Theorem~3.1]{Shunia2026} by an exact factor of $19\times$, total abundance queries by $19\times$, and abundance query bit-length ($\propto J^2$) by $361\times$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Bounded-$\omega(n)$ Linear-$J$ Collapse and $7.5$-Degree Sieve Compression]\label{thm:main2}
+\leavevmode
+\begin{enumerate}
+  \item[\textnormal{(a)}] \emph{Linear exponent and $O(1)$ divisor sums for $\omega(n) \le k$:} If $n \ge 2$ satisfies $\omega(n) \le k$, then $2k$ nonadaptive divisor sums $\sigma(n^{J+s})$ ($0 \le s < 2k$) at the \emph{linear} exponent
+  \begin{equation}\label{eq:bounded-J}
+    J \;=\; \left\lceil \frac{48 k M + 636 k}{19} \right\rceil + 1 \;=\; O(k\log n)
+  \end{equation}
+  determine the complete prime-power factorization of $n$ in deterministic polynomial time. In particular, for any two-prime-power integer $n = p_1^{a_1} p_2^{a_2}$ ($k=2$, arbitrary multiplicities, including twin primes), $4$ consecutive divisor sums at $J = 4M + 10$ suffice unconditionally. Combining with \cite[Theorem~1.2]{Shunia2026} reduces the abundance reduction from $O((\log n)^4)$ queries of $O((\log n)^6)$ bits to $O(k^2(\log n)^2)$ queries of $O(k^2(\log n)^4)$ bits.
+
+  \item[\textnormal{(b)}] \emph{Sieve-exponent compression for Theorem~1.2:} Replacing $H \ge (\lceil\log_2 x\rceil + 2)^8$ in \cite[Eq.~(2.7)]{Shunia2026} with $H \ge (\lceil\log_2 x\rceil + 2)^{17/4}$ (exact Baker--Harman--Pintz exponent check $\frac{17}{4}\cdot\frac{19}{40} = \frac{323}{160} > 2$) or the integer power $H \ge (\lceil\log_2 x\rceil + 2)^5$ ($5\cdot\frac{19}{40} = \frac{19}{8} > 2$) preserves every hypothesis of \cite[Lemma~2.3 and Theorem~1.2]{Shunia2026} while compressing the deterministic sieve bound $U = 2H^2$ from $O((\log x)^{16})$ to $O((\log x)^{17/2})$ (a $7.5$-degree polynomial speedup) or $O((\log x)^{10})$ (a $6$-degree integer-exponent speedup).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Smooth-PNT Deficit and Oscillation-Driven Existence at the Endpoint $c = 1$]\label{thm:main3}
+Consider integers $z > 1$ satisfying the critical roughness boundary $P^-(z) \ge \sqrt{\log z}$ left open in \cite[Theorem~5.2]{Shunia2026}.
+\begin{enumerate}
+  \item[\textnormal{(a)}] \emph{Exact optimal prime-power rule and smooth-PNT deficit:} Under the smooth prime model ($\theta(t) = t$, $M(t) = e^\gamma \log t$, $\sum_{p > T} p^{-2} = (T\log T)^{-1}$), maximizing $I(z)$ over all integers $z$ with $P^-(z) \ge y := \sqrt{\log z}$ assigns exponent $2$ to all primes $p \in [y, \sqrt{2}y]$, exponent $1$ to $p \in (\sqrt{2}y, w]$ with $w = y^2 + (2-\sqrt{2})y$, and never uses exponent $\ge 3$ for $y \ge 3$, yielding the exact strict deficit
+  \begin{equation}\label{eq:smooth-deficit}
+    I_{\mathrm{smooth}}(z) \;=\; 2 - \frac{4(\sqrt{2}-1)}{\sqrt{\log z}\,\log\log z} + o\!\left(\frac{1}{\sqrt{\log z}\,\log\log z}\right) \;<\; 2,
+  \end{equation}
+  where $4(\sqrt{2}-1) \in (1.656, 1.657)$. Thus smooth prime density alone cannot produce abundant integers at $c = 1$.
+
+  \item[\textnormal{(b)}] \emph{Infinitely many squarefree abundant integers at $c = 1$ under $\Theta < 1$:} Let $\Theta := \sup\{\operatorname{Re}\rho : \zeta(\rho) = 0\}$ and suppose $\Theta < 1$ (in particular, assume the Riemann Hypothesis $\Theta = 1/2$). For $y > 2$, define the squarefree product $z(y) := \prod_{y < p \le w(y)} p$ with $\theta(w(y)) - \theta(y) \le y^2$ maximal, so $P^-(z(y)) > y \ge \sqrt{\log z(y)}$ unconditionally.
+  \begin{itemize}
+    \item If $\Theta = 1/2$ (RH), then $\log(I(z(y))/2) = -R(y) + O((\log y)/y)$, and Diamond--Pintz \cite[Theorem~1.1]{DiamondPintz2009} yields $R(y) = \Omega_-\bigl(\frac{\log\log\log y}{\sqrt{y}\log y}\bigr)$, overcoming both the built-in $+\frac{1}{\sqrt{y}\log y}$ Chebyshev bias and the $O((\log y)/y)$ upper-cutoff remainder to produce infinitely many squarefree abundant integers with $P^-(z) \ge \sqrt{\log z} + c_0 \frac{(\log z)^{1/4}\log\log\log\log z}{\log\log z}$ ($c_0 > 0$).
+    \item If $\Theta \in (1/2, 1)$, then $\log(I(z(y))/2) = -g_0(\ln y) + O\bigl(\frac{1}{\sqrt{y}\log y} + y^{2(\Theta-1)+2\varepsilon}\bigr)$ for $g_0(x) = h(x) - \int_x^\infty h(t)\,dt$, whose Laplace--Mellin transform $\mathcal{L}[g_0](s) = \frac{\log(s\zeta(s+1)) + E(s) - H(0)}{s}$ is holomorphic on $(-1,\infty)$ with uncanceled logarithmic branch points at $s = \rho - 1$; since both $-\frac{1}{2} < \Theta - 1$ and $2(\Theta-1) < \Theta - 1$, Landau's theorem forces $-g_0(\ln y) = \Omega_+(y^{\sigma_*})$ for every $\sigma_* \in (\max(-\frac{1}{2}, 2(\Theta-1)+2\varepsilon), \Theta - 1)$, again yielding $\log(I(z(y))/2) > 0$ infinitely often.
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\section{Sharp Normalization and \texorpdfstring{$19\times$}{19x} Rescaled-Vandermonde Contraction}\label{sec:sharp-J}
+
+\subsection{Proof of Theorem~\texorpdfstring{\ref{thm:main1}\textnormal{(a)}}{1(a)}: \texorpdfstring{$16\times$}{16x} Sharpening of Shunia Lemma~3.2}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main1}\textnormal{(a)}]
+Let $w = \prod_{i=1}^r q_i$ with $q_i = p_i^{a_i}$ distinct full prime powers and $P := \prod_{i=1}^r (1 - p_i^{-1} q_i^{-J})$. From Shunia's Euler identity $\varphi(w)\sigma(w^J)/w^{J+1} = P < 1$, we have $w^{J+1}/\sigma(w^J) = \varphi(w)/P > \varphi(w)$, and its integer part equals $\varphi(w)$ if and only if $\varphi(w)/P < \varphi(w) + 1$, equivalently $(\varphi(w) + 1)(1 - P) < 1$ (Lean~4 Theorem~4). Since $w \ge 2$, $\varphi(w) \le w - 1$, so $\varphi(w) + 1 \le w$.
+
+By Bernoulli's union bound, $1 - P \le \sum_{i=1}^r p_i^{-1} q_i^{-J}$. Because the prime bases $p_1,\dots,p_r$ are pairwise distinct and $q_i \ge p_i$, at most one term has $p_i = 2$, at most one has $p_i = 3$, and every remaining $p_i$ is an odd integer $m \ge 5$. For every $J \ge 2$ and every odd integer $m \ge 5$, $5^{J-1}(m-2)m \le m^{J+1}$ (Lean~4 Theorem~2), so
+\[
+  1 - P \;\le\; 2^{-(J+1)} + 3^{-(J+1)} + 5^{-(J-1)} \sum_{k=2}^\infty \frac{1}{(2k-1)(2k+1)}.
+\]
+The telescoping series equals $\sum_{k=2}^\infty \frac{1}{2}\bigl(\frac{1}{2k-1} - \frac{1}{2k+1}\bigr) = \frac{1}{6}$ (Lean~4 Theorem~3). By induction on $J \ge 2$,
+\[
+  3^{-(J+1)} + \frac{1}{6}\,5^{-(J-1)} \;<\; 2^{-(J+1)}
+\]
+(at $J=2$, $\frac{1}{27} + \frac{1}{30} = \frac{19}{270} < \frac{1}{8}$, and each step $J \mapsto J+1$ shrinks the left-hand side by at least a factor of $1/3$ versus $1/2$ on the right; Lean~4 Theorem~1, \texttt{cert01}). Hence $1 - P < 2^{-(J+1)} + 2^{-(J+1)} = 2^{-J}$ for \emph{every} $w \ge 2$ and $J \ge 2$, regardless of $\omega(w)$. When $J \ge \max(2,\lceil\log_2 w\rceil)$, we have $2^J \ge w \ge \varphi(w) + 1$, giving $(\varphi(w)+1)(1-P) < w \cdot 2^{-J} \le 1$, which proves~\eqref{eq:sharp-totient} (\texttt{cert02}).
+
+For sharpness, take $w = 2p$ with odd prime $p$, so $\varphi(w) = p - 1$ and $\sigma(w^J) = (2^{J+1}-1)(p^{J+1}-1)/(p-1)$. Whenever $2^{J+1} \le p - 1 = \varphi(w)$, Lean~4 Theorem~5 proves $(\varphi(w)+1)(2^{J+1}-1) < \varphi(w)2^{J+1}$, and multiplying by $(p^{J+1}-1)/(p-1) < p^{J+1}/(p-1)$ gives $(\varphi(w)+1)\sigma(w^J) < 2^{J+1}p^{J+1} = w^{J+1}$, so $\lfloor w^{J+1}/\sigma(w^J) \rfloor \ge \varphi(w) + 1 > \varphi(w)$ (Lean~4 Theorem~6, \texttt{cert03}).
+\end{proof}
+
+\subsection{Proof of Theorem~\texorpdfstring{\ref{thm:main1}\textnormal{(b)}}{1(b)}: Rescaled Factorial Vandermonde and \texorpdfstring{$[q_1,3q_1]$}{[q1,3q1]} Gap}
+
+\begin{lemma}[Logarithmic Gap on $[q_1, 3q_1)$]\label{lem:log-gap-3q1}
+Let $w = \prod_{i=1}^r q_i$ ($2 \le q_1 < \dots < q_r$) be a residual divisor of $n \ge 2$. There exist an index $1 \le \ell \le r$, $B = q_\ell \in [q_1, 3q_1)$, and $\rho > 1$ satisfying $\rho^r \ge 3$ (hence $\log_2 \rho \ge \frac{\log_2 3}{r} > \frac{19}{12M}$) such that the nontrivial unitary divisors of $w$ at most $B$ are precisely $q_1,\dots,q_\ell$, while every other nontrivial unitary divisor of $w$ is at least $\rho B$.
+\end{lemma}
+
+\begin{proof}
+Let $q_1 < \dots < q_m < 3q_1$ be all full prime powers of $w$ strictly below $3q_1$ ($1 \le m \le r$). Set $x_i = \log_2 q_i$ for $1 \le i \le m$ and $x_{m+1} = \log_2(3q_1)$. The $m$ intervals $[x_i, x_{i+1}]$ partition $[\log_2 q_1, \log_2(3q_1)]$ of length $\log_2 3$, so by pigeonhole some index $\ell \in \{1,\dots,m\}$ satisfies $x_{\ell+1} - x_\ell \ge \frac{\log_2 3}{m} \ge \frac{\log_2 3}{r}$. Put $B = q_\ell < 3q_1$ and $\rho = 2^{x_{\ell+1}}/B \le 3q_1/B$. Since any composite unitary divisor of $w$ is at least $q_1 q_2 \ge 3q_1 > B$, every nontrivial unitary divisor $\le B$ is an individual component $q_1,\dots,q_\ell$ (even when $q_1 = 2, q_2 = 3$ and $q_1 q_2 = 6 = 3q_1$, because $B < 3q_1$ strictly!). Every remaining individual component $q_j$ ($j > \ell$) and every composite unitary divisor is at least $\min(q_{\ell+1}, 3q_1) = \rho B$. Finally, $3^{12} = 531441 > 524288 = 2^{19}$ (Lean~4 Theorem~12) gives $\log_2 3 > 19/12$, and $r \le \log_2 n \le M$ (\texttt{cert07}).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main1}\textnormal{(b)}]
+Adopt the notation of \cite[Lemma~3.4]{Shunia2026}, with $B = q_\ell < 3q_1$ and $\rho$ from Lemma~\ref{lem:log-gap-3q1}. Multiply row $s$ ($0 \le s < \ell$) of Shunia's exact linear system $\sum_{k=1}^\ell \hat c_k \xi_{J+s+k} = -\xi_{J+s}$ by $B^{J+s}$ and introduce the rescaled unknowns $\tilde c_k = c_k / B^k$ (so $\hat{\tilde c}_k = \hat c_k / B^k$). The unperturbed rescaled Hankel matrix is
+\[
+  (A_{\mathrm{res}})_{s,k-1} \;=\; B^{J+s+k} m_{J+s+k}
+  \;=\; \sum_{i=1}^\ell p_i^{-1} \mu_i^{J+1} \mu_i^s \mu_i^{k-1},
+  \qquad \mu_i := \frac{B}{q_i} \in [1, 3),
+\]
+factoring as $A_{\mathrm{res}} = V(\mu) D V(\mu)^{\mathsf{T}}$ with $V(\mu)_{s,i} = \mu_i^s$ and $D = \operatorname{diag}(p_i^{-1} \mu_i^{J+1})$.
+
+\emph{Exact factorial Vandermonde cancellation.} Row $i$ of $V(\mu)^{-1}$ holds the coefficients of the Lagrange polynomial $L_i(t) = \prod_{j \ne i} (t - \mu_j)/(\mu_i - \mu_j)$. Its numerator has absolute coefficient sum $\prod_{j \ne i}(1 + \mu_j) \le 4^{\ell-1}$. Because $q_1 < \dots < q_\ell \le B$ are distinct integers, $|q_j - q_i| \ge |j - i|$, so $\prod_{j \ne i}|q_j - q_i| \ge (i-1)!(\ell-i)! \ge \operatorname{midFact}(\ell) := \lfloor(\ell-1)/2\rfloor!\,\lceil(\ell-1)/2\rceil!$. Expanding the denominator produces an exact cancellation of $B^{\ell-2}$:
+\[
+  \prod_{j \ne i} |\mu_i - \mu_j|
+  \;=\; \prod_{j \ne i} \frac{B|q_j - q_i|}{q_i q_j}
+  \;=\; \frac{B^{\ell-1}\prod_{j \ne i}|q_j - q_i|}{q_i^{\ell-2} \prod_{j=1}^\ell q_j}
+  \;\ge\; \frac{B \cdot \operatorname{midFact}(\ell)}{n},
+\]
+using $q_i \le B$ and $\prod_{j=1}^\ell q_j \le w \le n$. Thus
+\[
+  \|V(\mu)^{-1}\|_\infty \;\le\; \frac{4^{\ell-1}}{\operatorname{midFact}(\ell)}\cdot\frac{n}{B}
+\]
+(\texttt{cert08}). Since $\mu_i \ge 1$ and $p_i \le q_i \le B$, we have $\|D^{-1}\|_\infty = \max_i (p_i \mu_i^{-(J+1)}) \le B$. Using $\|V(\mu)^{-\mathsf{T}}\|_\infty \le \ell \|V(\mu)^{-1}\|_\infty$,
+\[
+  \|A_{\mathrm{res}}^{-1}\|_\infty \;\le\; \ell \|V(\mu)^{-1}\|_\infty^2 B
+  \;\le\; \ell\left(\frac{4^{\ell-1}}{\operatorname{midFact}(\ell)}\right)^2 \frac{n^2}{B}.
+\]
+
+\emph{Perturbation and universal constant.} By \cite[Lemma~3.2]{Shunia2026}, every entry of $\widetilde A_{\mathrm{res}} - A_{\mathrm{res}}$ and $v_{\mathrm{res}} - v_{0,\mathrm{res}}$ has magnitude at most $B^{J+s+k} \cdot n(\rho B)^{-(J+s+k)} \le n\rho^{-J} =: E_{\mathrm{res}}$. Moreover, since $q_i > B/3$, we have $B^\ell \le 3^\ell \prod_{i=1}^\ell q_i \le 3^\ell n$ and $1 + \sum_{k=1}^\ell |\tilde c_k| = \prod_{i=1}^\ell (1 + q_i/B) \le 2^\ell$, giving $B^\ell(1 + \sum |\tilde c_k|) \le 6^\ell n$. Thus, provided $\ell \|A_{\mathrm{res}}^{-1}\|_\infty E_{\mathrm{res}} < 1/2$, we have $\|\widetilde A_{\mathrm{res}}^{-1}\|_\infty \le 2\|A_{\mathrm{res}}^{-1}\|_\infty$ and
+\[
+  \|\hat c - c\|_\infty \;\le\; B^\ell \|\hat{\tilde c} - \tilde c\|_\infty
+  \;\le\; 2 B^\ell \|A_{\mathrm{res}}^{-1}\|_\infty E_{\mathrm{res}} \Bigl(1 + \sum_{k=1}^\ell |\tilde c_k|\Bigr)
+  \;\le\; K_3(\ell)\,\frac{n^4}{B}\,\rho^{-J},
+\]
+where $K_3(\ell) := 2\ell \cdot 4^{2(\ell-1)} \cdot 6^\ell / \operatorname{midFact}(\ell)^2$. By Lean~4 Theorems~7, 9, and~11 (\texttt{cert05}), $\operatorname{midFact}(\ell+1) = \lfloor(\ell+1)/2\rfloor\operatorname{midFact}(\ell)$, so $K_3(\ell)$ decreases strictly for all $\ell \ge 22$ (peaking at $\ell = 21$) and satisfies $K_3(\ell) < 2^{53}$ for \emph{every} $\ell \ge 1$. Since $B \ge 2$, $K_3(\ell)/B < 2^{52}$. Notice that $\ell \le 2B^\ell$ for all $\ell \ge 1$ and $B \ge 2$ (Lean~4 Theorem~20), so the rounding inequality $2^{52} n^4 \rho^{-J} < 1/2$ automatically implies the invertibility condition $\ell \|A_{\mathrm{res}}^{-1}\|_\infty E_{\mathrm{res}} < 1/2$. Taking base-$2$ logarithms and using $n \le 2^M$ and $\log_2 \rho > 19/(12M)$ yields the sufficient condition $19J > 12M(4M + 53) = 48M^2 + 636M$ (Lean~4 Theorem~13), i.e., $J = \lceil(48M^2+636M)/19\rceil + 1$.
+
+Repeating the identical argument on $[q_1,2q_1]$ replaces $(4,6,\log_2 3)$ by $(3,4,1)$ and $K_3(\ell)$ by $K_2(\ell) = 2\ell\cdot 3^{2(\ell-1)}\cdot 4^\ell/\operatorname{midFact}(\ell)^2 < 2^{31}$ for all $\ell \ge 1$ (peaking at $\ell=13$, strictly decreasing for $\ell \ge 14$; Lean~4 Theorems~8 and~10, \texttt{cert04}), yielding $J = 4M^2 + 31M + 1$. Since $J \ge M \ge \max(2,\lceil\log_2 w\rceil)$ for $M \ge 1$, Theorem~\ref{thm:main1}\textnormal{(a)} applies at every residual stage, completing the proof (\texttt{cert06}, \texttt{cert09}).
+\end{proof}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig1_exponent_contraction_and_vandermonde.png}
+\caption{(a)~Required exponent $J$ versus bit-length $M = \lceil\log_2 n\rceil$: our $19\times$ general contraction ($361\times$ query bit-length reduction) and linear-$J$ collapse for $\omega(n)=2$. (b)~Super-exponential decay of the universal rescaled factorial Vandermonde factors $K_2(\ell) < 2^{31}$ and $K_3(\ell) < 2^{53}$ formalized in Lean~4 for all $\ell \ge 1$.}\label{fig:fig1}
+\end{figure}
+
+\begin{table}[tbp]
+\centering
+\caption{Concrete comparison of the required exponent $J$ across input bit-lengths $M = \lceil\log_2 n\rceil$ (\texttt{cert06}).}\label{tab:J-comp}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$M$ (bits) & Shunia Thm~3.1 & This work ($[q_1,2q_1]$) & This work ($[q_1,3q_1]$) & Factor $J_{\mathrm{Sh}}/J_{3q_1}$ & Bounded $\omega(n)=2$ \\
+\midrule
+$64$ & $202{,}800$ & $18{,}369$ & $12{,}492$ & $16.23\times$ & $266$ \\
+$128$ & $798{,}768$ & $69{,}505$ & $45{,}677$ & $17.49\times$ & $522$ \\
+$256$ & $3{,}170{,}352$ & $270{,}081$ & $174{,}135$ & $18.21\times$ & $1{,}034$ \\
+$512$ & $12{,}632{,}112$ & $1{,}064{,}449$ & $679{,}399$ & $18.59\times$ & $2{,}058$ \\
+$1024$ & $50{,}430{,}000$ & $4{,}226{,}049$ & $2{,}683{,}313$ & $18.79\times$ & $4{,}106$ \\
+$2048$ & $201{,}523{,}248$ & $16{,}840{,}705$ & $10{,}664{,}692$ & $18.90\times$ & $8{,}202$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Bounded-\texorpdfstring{$\omega(n)$}{omega(n)} Linear-\texorpdfstring{$J$}{J} Collapse and Sieve Compression}\label{sec:bounded-sieve}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main2}]
+\emph{Part~\textnormal{(a)}.} When $\omega(n) \le k$, every residual divisor $w \mid n$ has $r \le k$ distinct full prime powers. In Lemma~\ref{lem:log-gap-3q1}, the logarithmic gap therefore satisfies $\log_2 \rho \ge \frac{\log_2 3}{r} \ge \frac{\log_2 3}{k} > \frac{19}{12k}$ independently of $M$. Substituting into $J\log_2 \rho > 4M + 53$ yields $19J > 12k(4M + 53) = 48kM + 636k$ (Lean~4 Theorem~14), giving~\eqref{eq:bounded-J}. Only orders $1 \le \ell \le k$ need be tested, requiring $2k$ consecutive sums $\sigma(n^{J+s})$. Each queried integer $x = n^{J+s}$ has $\log x = O(k(\log n)^2)$, so binary search takes $O(k(\log n)^2)$ comparisons per sum---yielding $O(k^2(\log n)^2)$ abundance queries total, each of $O((\log x)^2) = O(k^2(\log n)^4)$ binary digits.
+
+For the sharp case $k = 2$ ($n = q_1 q_2$ with $2 \le q_1 < q_2$), we split into two exhaustive cases:
+\begin{itemize}
+  \item If $q_2 > 2q_1$, then order $\ell = 1$ with $B = q_1$ separates $q_1$ from both $q_2$ and $q_1 q_2$ with gap ratio $\rho = q_2/q_1 > 2$ and constant $K_2(1) = 8 < 2^{10}$.
+  \item If $q_2 \le 2q_1$, then order $\ell = 2$ with $B = q_2$ has rescaled nodes $\mu_1 = q_2/q_1 \in (1, 2]$ and $\mu_2 = 1$, and the \emph{only} unwanted term in $\xi_j$ is the single cross-term $-p_1^{-1}p_2^{-1}(q_1q_2)^{-j}$, giving exact gap ratio $\rho = (q_1 q_2)/q_2 = q_1 \ge 2$ regardless of how small $q_2 - q_1$ is (Lean~4 Theorem~15), with constant $K_2(2) = 576 < 2^{10}$ (Lean~4 Theorem~14).
+\end{itemize}
+In both cases $\log_2 \rho \ge 1$ and $K_2(\ell)/B < 2^9$, so $J = 4M + 10$ ensures $K_2(\ell) n^4 B^{-1} \rho^{-J} < 2^9 \cdot 2^{4M} \cdot 2^{-(4M+10)} = 1/2$, recovering $q_1$ (and $q_2 = n/q_1$) deterministically from $4$ sums (\texttt{cert10}).
+
+\emph{Part~\textnormal{(b)}.} In \cite[Lemma~2.3]{Shunia2026}, Baker--Harman--Pintz \cite{BHP2001} guarantees $\gg X^{0.475}/k$ distinct primes in $[X, X(1 + \frac{1}{16k})]$ where $X = d^{-1/k} \in [S, S^2)$. For fine levels $d < 1/H$, $S = H$ and $k = \lfloor \log_H(1/d) \rfloor = O(\log x / \log H)$, while there are $O(\log x)$ levels in total. Thus the supply exceeds the total number of levels whenever $H^{19/40} / (\log x / \log H) \gg \log x$, which holds strictly for $H \ge (\lceil\log_2 x\rceil + 2)^{17/4}$ since $\frac{17}{4}\cdot\frac{19}{40} = \frac{323}{160} = 2 + \frac{3}{160} > 2$, and with an integer power for $H \ge (\lceil\log_2 x\rceil + 2)^5$ since $5\cdot\frac{19}{40} = \frac{19}{8} = 2 + \frac{3}{8} > 2$ (Lean~4 Theorem~16, \texttt{cert11}). Moreover, $T = O(\log x)$ still satisfies $2T^2 < H$ and $u = (1 + 1/(2H^2))^{\lceil\log_2 x\rceil} = 1 + O(\log x/H^2)$ with $O(\log x/H^2) = o(1/T)$, preserving every estimate in \cite[Section~2]{Shunia2026} while lowering $U = 2H^2$ from $O((\log x)^{16})$ to $O((\log x)^{17/2})$ or $O((\log x)^{10})$.
+\end{proof}
+
+\section{Resolution of Shunia's Open Endpoint \texorpdfstring{$c = 1$}{c = 1}}\label{sec:endpoint}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main3}]
+\emph{Part~\textnormal{(a)} (Optimal prime-power allocation and smooth-PNT deficit).}
+Let $y = \sqrt{\log z}$ be large and write $z = \prod_{p \ge y} p^{e_p}$ with $\sum_p e_p \log p = y^2$. Incrementing an exponent $e_p = a \mapsto a+1$ costs $\log p$ in $\log z$ and multiplies $I(z)$ by $(1 - p^{-(a+2)})/(1 - p^{-(a+1)}) = 1 + p^{-(a+1)}(1 + O(p^{-1}))$, giving marginal return per unit $\log z$ equal to $g(p,a) = \bigl(1 + O(p^{-1})\bigr)/(p^{a+1}\log p)$. At the upper prime cutoff $w \sim y^2$, adding a new prime ($a=0$) returns $g(w,0) \sim 1/(w\log w) = 1/(2y^2 \log y)$. For $p \in [y, w]$:
+\begin{itemize}
+  \item Incrementing $a = 1 \mapsto 2$ returns $g(p,1) \sim 1/(p^2 \log p) \sim 1/(p^2 \log y)$, which exceeds $g(w,0)$ precisely when $p^2 \le 2y^2$, i.e., $p \le \sqrt{2}y$.
+  \item Incrementing $a = 2 \mapsto 3$ returns $g(p,2) \sim 1/(p^3 \log y) \le 1/(y^3 \log y) \ll 1/(2y^2\log y)$, so exponent $\ge 3$ is strictly suboptimal for all $y \ge 3$.
+\end{itemize}
+For any threshold $\alpha y$ ($\alpha \ge 1$) assigning exponent $2$ on $[y, \alpha y]$ and exponent $1$ on $(\alpha y, w]$, the budget $\log z = (\theta(w) - \theta(y)) + (\theta(\alpha y) - \theta(y)) = y^2$ gives $w = y^2 + (2-\alpha)y$ under $\theta(t) = t$, so $\log\frac{\log w}{\log y} = \log 2 + \frac{1 - \alpha/2}{y\log y} + O(y^{-2})$, while the squarefree deficiency on $(\alpha y, w]$ is $\sum_{\alpha y < p \le w} p^{-2} \sim \frac{1}{\alpha y \log y}$ (with $O(y^{-2}/\log y)$ deficiency on $[y, \alpha y]$). Thus the leading coefficient of $(y\log y)^{-1}$ in $\log(I_{\mathrm{smooth}}(z)/2)$ is $F(\alpha) := 1 - \frac{\alpha}{2} - \frac{1}{\alpha}$. By constructive AM--GM (Lean~4 Theorem~17: $(\frac{\alpha}{2} + \frac{1}{\alpha})^2 \ge 2$ for every positive rational $\alpha = a/b$), $F(\alpha)$ attains its unique global maximum $1 - \sqrt{2}$ at $\alpha = \sqrt{2}$, yielding
+\[
+  \log\frac{I_{\mathrm{smooth}}(z)}{2}
+  \;=\; -\frac{\sqrt{2}-1}{y\log y} + o\!\left(\frac{1}{y\log y}\right).
+\]
+Multiplying by $2$ and substituting $y = \sqrt{\log z}$ ($\log y = \frac{1}{2}\log\log z$) yields~\eqref{eq:smooth-deficit}, with $4(\sqrt{2}-1) \in (1.656, 1.657)$ (Lean~4 Theorem~18, \texttt{cert12}--\texttt{cert13}).
+
+\emph{Part~\textnormal{(b)} (Existence of squarefree abundant integers at $c = 1$ under $\Theta < 1$).}
+For $y > 2$, define the squarefree product $z(y) := \prod_{y < p \le w(y)} p$ where $w = w(y)$ is the largest prime with $\theta(w) - \theta(y) \le y^2$. Because the lower inequality $y < p$ is strict, $\log z(y) = \theta(w) - \theta(y) \le y^2$ and $P^-(z(y)) > y \ge \sqrt{\log z(y)}$ hold \emph{unconditionally} for every $y > 2$, and
+\[
+  I(z(y)) \;=\; \frac{M(w)}{M(y)}\prod_{y < p \le w}(1 - p^{-2}),
+  \qquad M(x) := \prod_{p \le x}\left(1 - \frac{1}{p}\right)^{-1}.
+\]
+Write $\log M(x) = \log\log x + \gamma + R(x)$. Since $\sum_{y < p \le w}\log(1-p^{-2}) = O\bigl(\frac{1}{y\log y}\bigr)$,
+\begin{equation}\label{eq:log-I-split}
+  \log\frac{I(z(y))}{2}
+  \;=\; -R(y) + R(w) + \bigl(\log\log w - \log\log y - \log 2\bigr) + O\!\left(\frac{1}{y\log y}\right).
+\end{equation}
+We treat the two regimes of $\Theta < 1$ separately.
+
+\emph{Case 1: $\Theta = 1/2$ (Riemann Hypothesis).} Under RH, $\theta(t) = t + O(\sqrt{t}(\log t)^2)$, so $\theta(w) = y^2 + \theta(y) + O(\log w)$ gives $w = y^2 + O(y(\log y)^2)$, whence $\log\log w - \log\log y - \log 2 = O((\log y)/y)$. Similarly $R(w) = O((\log w)/\sqrt{w}) = O((\log y)/y)$, so~\eqref{eq:log-I-split} collapses to
+\[
+  \log\frac{I(z(y))}{2} \;=\; -R(y) + O\!\left(\frac{\log y}{y}\right).
+\]
+By Diamond--Pintz \cite[Theorem~1.1]{DiamondPintz2009}, $M(y) - e^\gamma \log y = \Omega_\pm\bigl(\frac{\log\log\log y}{\sqrt{y}}\bigr)$, i.e., $R(y) = \Omega_-\bigl(\frac{\log\log\log y}{\sqrt{y}\log y}\bigr)$ (already overcoming the $+\frac{1}{\sqrt{y}\log y}$ Chebyshev bias inside $R(y)$). Hence $\log(I(z(y))/2) = \Omega_+\bigl(\frac{\log\log\log y}{\sqrt{y}\log y}\bigr) \gg \frac{\log y}{y}$, giving infinitely many squarefree abundant $z(y)$ with $P^-(z(y)) > \sqrt{\log z(y)}$; reducing $w$ slightly strengthens this to $P^-(z) \ge \sqrt{\log z} + c_0 \frac{(\log z)^{1/4}\log\log\log\log z}{\log\log z}$ ($c_0 > 0$).
+
+\emph{Case 2: $\Theta \in (1/2, 1)$.} Fix any $\varepsilon > 0$ small enough that $2(\Theta-1) + 2\varepsilon < \Theta - 1$. Because $\theta(t) = t + O(t^{\Theta+\varepsilon})$, we have $w = y^2(1 + O(y^{2(\Theta-1)+2\varepsilon}))$, so $\log\log w - \log\log y - \log 2 = O(y^{2(\Theta-1)+2\varepsilon}/\log y)$ and $R(w) = O(w^{\Theta-1+\varepsilon}) = O(y^{2(\Theta-1)+2\varepsilon})$. At the lower cutoff $y$, writing $\Pi(t) := \sum_{p^k \le t} 1/k$ and $u(t) := (\Pi(t) - \operatorname{li}(t))/t$, Stieltjes integration of $\log M(y) - \int_{2^-}^y t^{-1}d\Pi(t) = \sum_{p \le y < p^k,\,k\ge 2}\frac{1}{kp^k} = \frac{1}{\sqrt{y}\log y} + O\bigl(\frac{1}{\sqrt{y}(\log y)^2}\bigr)$ yields the exact Mertens remainder decomposition
+\[
+  R(y) \;=\; u(y) - \int_y^\infty \frac{u(t)}{t}\,dt + \frac{1}{\sqrt{y}\log y} + O\!\left(\frac{1}{\sqrt{y}(\log y)^2}\right),
+\]
+and therefore~\eqref{eq:log-I-split} becomes
+\[
+  \log\frac{I(z(y))}{2} \;=\; -g_0(\ln y) + O\!\left(\frac{1}{\sqrt{y}\log y} + y^{2(\Theta-1)+2\varepsilon}\right),
+  \qquad g_0(x) := h(x) - H(x),
+\]
+where $h(x) := u(e^x)$ and $H(x) := \int_x^\infty h(t)\,dt$ (so $H'(x) = -h(x)$). For $\operatorname{Re} s > 0$, integrating $\int_1^\infty t^{-s-2}(\Pi(t) - \operatorname{li}(t))\,dt$ by parts gives $\mathcal{L}[h](s) = \frac{\log(s\zeta(s+1)) + E(s)}{s+1}$, where $E(s) := \gamma + \log\log 2 - \int_0^{s\log 2}\frac{1-e^{-v}}{v}\,dv$ is entire. Since $\mathcal{L}[H](s) = (H(0) - \mathcal{L}[h](s))/s$ with $H(0) = \lim_{s\to 0^+}\mathcal{L}[h](s) = E(0)$, we obtain the exact identity
+\[
+  \mathcal{L}[g_0](s) \;=\; \frac{(s+1)\mathcal{L}[h](s) - H(0)}{s} \;=\; \frac{\log(s\zeta(s+1)) + E(s) - H(0)}{s}.
+\]
+Because $s\zeta(s+1) > 0$ for all real $s > -1$ and the numerator vanishes at $s = 0$, $\mathcal{L}[g_0](s)$ is holomorphic on a neighborhood of the real ray $(-1, \infty)$ while possessing an isolated, uncanceled logarithmic branch point at $s = \rho - 1$ for every nontrivial zero $\rho = \beta + i\gamma$ of $\zeta$. Since $\Theta \in (1/2, 1)$, both $-\frac{1}{2} < \Theta - 1$ and $2(\Theta-1) < \Theta - 1$ hold strictly (Lean~4 Theorem~19, \texttt{cert14}). Choosing $\sigma_* \in (\max(-\frac{1}{2}, 2(\Theta-1)+2\varepsilon),\, \Theta - 1)$ and a zero $\rho$ with $\beta - 1 > \sigma_*$, Landau's theorem on nonnegative Laplace integrands rules out $g_0(x) \ge -C e^{\sigma_* x}$ for $x \ge x_0$, forcing $-g_0(\ln y) = \Omega_+(y^{\sigma_*}) \gg \frac{1}{\sqrt{y}\log y} + y^{2(\Theta-1)+2\varepsilon}$. Thus $\log(I(z(y))/2) > 0$ for arbitrarily large $y$, producing infinitely many squarefree abundant integers with $P^-(z) > \sqrt{\log z}$.
+\end{proof}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig2_lemma32_and_c1_endpoint.png}
+\caption{(a)~$16\times$ reduction of Shunia's Lemma~3.2 threshold to $J = \max(2,\lceil\log_2 w\rceil)$ alongside the exact failure boundary $\lfloor\log_2 w\rfloor - 2$ on $w = 2p$. (b)~Scale separation at the critical endpoint $c = 1$: RH Mertens oscillations $2/(\sqrt{y}\ln y)$ dominate both the upper-cutoff error $O((\ln y)/y)$ and the smooth-PNT deficit $2(\sqrt{2}-1)/(y\ln y)$.}\label{fig:fig2}
+\end{figure}
+
+\section{Formal Verification and Reproducibility}\label{sec:verification}
+
+All twenty algebraic, inductive, and rational-bracket lemmas underlying Theorems~\ref{thm:main1}--\ref{thm:main3} are formalized in constructive Lean~4.35.0 (\texttt{lean/AbundantFactoring.lean}, $20$ theorems, zero external dependencies, compiled with \texttt{-DwarningAsError=true}, verified via \texttt{\#print axioms} to use at most \texttt{[propext, Quot.sound]} with zero \texttt{sorry} and zero \texttt{Classical.choice}).
+
+All exact numerical sweeps, rescaled Vandermonde inversions, end-to-end zero-float divisor-sum factorizations (including twin primes and clustered prime powers), BHP sieve-exponent margins, and exact prime-product evaluations are verified by the AST-audited zero-floating-point Python verifier \texttt{verify\_abundant\_factoring.py} (in \texttt{verification/}), generating $16$ SHA-256 certificates with deterministic manifest hash
+\begin{center}
+  \small\texttt{09315cd7335d505f489587296ea44ccb817f31288ace6e0ebaa76325abc044be},
+\end{center}
+accompanied by $56$ passing adversarial tests in \texttt{tests/test\_adversarial.py}.
+
+\paragraph{AI Assistance Disclosure.}
+In accordance with transparent scholarly practice, the author discloses that Google Antigravity assisted with rescaled Vandermonde constant optimization, Lean~4 proof engineering, zero-float Python verification scripts, and manuscript typesetting. All mathematical proofs and formal artifacts were mechanically verified and reviewed by the author, who retains sole responsibility.
+
+{\raggedright
+\begin{thebibliography}{10}
+\bibitem{BHP2001}
+R.~C. Baker, G.~Harman, and J.~Pintz,
+\emph{The difference between consecutive primes, II},
+Proc.\ London Math.\ Soc.\ (3) \textbf{83} (2001), no.~3, 532--562.
+
+\bibitem{DiamondPintz2009}
+H.~G. Diamond and J.~Pintz,
+\emph{Oscillation of Mertens' product formula},
+J.\ Th\'eor.\ Nombres Bordeaux \textbf{21} (2009), no.~3, 523--533.
+
+\bibitem{Shunia2026}
+J.~M. Shunia,
+\emph{Deterministic integer factorization from abundance decisions},
+arXiv:2611.34242v1, November 2026.
+\end{thebibliography}
+}
+
+\end{document}

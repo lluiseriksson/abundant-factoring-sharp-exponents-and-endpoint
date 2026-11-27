@@ -1,0 +1,28 @@
+{
+  "rows": [
+    {
+      "J": 4,
+      "max_err_lt_half": true,
+      "rounded_coeffs": [
+        -7,
+        12
+      ]
+    },
+    {
+      "J": 6,
+      "max_err_lt_half": true,
+      "rounded_coeffs": [
+        -7,
+        12
+      ]
+    },
+    {
+      "J": 8,
+      "max_err_lt_half": true,
+      "rounded_coeffs": [
+        -7,
+        12
+      ]
+    }
+  ]
+}

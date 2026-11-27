@@ -1,0 +1,23 @@
+{
+  "certificate_count": 16,
+  "certificates": {
+    "cert01_lemma32_odd_tail_bound": "2a2b509e217e4daca51feea29a622b4301a01364422b41425fefd01c4ce09e22",
+    "cert02_lemma32_sharp_threshold_sweep": "6f6200eb5c2fdbaab4f4958d74bef90532dbe5aa8e14beb1d3e31fd7c303b940",
+    "cert03_lemma32_sharpness_witnesses": "7ce422c1db0fc9ab5e2e8cdabbb0cc64db30f90400dc73eb3c6731a256c3f3fd",
+    "cert04_k2_universal_constant": "ff8ea6f4558d1e17e33367cb9b4193e06238c1a52a10b2005815de0fd8717c82",
+    "cert05_k3_universal_constant": "9ee2964966b2f8b58ac816aa418c8909159cb627c0f841ffb127b27e8efc9bb0",
+    "cert06_19x_exponent_contraction": "4a653dbdcd8013688e9e2260c646ee4c027aeeb99590a944cf46127b2b676607",
+    "cert07_log_gap_3q1_adversarial": "0a7c45ccef6ab73ff021c7cbcc5d0cd63fe146e13da263bdf3e9b3b64667fe41",
+    "cert08_rescaled_vandermonde_exact_check": "15ded0d878edf224223042d2f8b46ce043f25e9d4e1c2c7ea28e7a33f990bc8d",
+    "cert09_end_to_end_exact_reconstruction": "c09235843a33fd7cc7f56510ea32b981848b51830650e366667e62da7592db03",
+    "cert10_bounded_omega2_linear_J": "117475e3042b4a728c034068918e6e3a08ec091b06c223db411bc9463bf14135",
+    "cert11_sieve_exponent_compression": "aa52ad3741206a3cbb98616b20d1cb78c619930d592d0d6344c81e706fb82bd0",
+    "cert12_c1_smooth_pnt_deficit": "b99833f7a8b148d126a3759f384e9d7fe4a045dadf9b69bfc80d71d6962d9ddf",
+    "cert13_c1_exact_rational_products": "eb4e7efc387a28595b122bc9332f43b1293303fa200acbc427af3e6d34ba12ea",
+    "cert14_landau_mellin_subdominance": "60852dd59e1e9bbb72fa1a727d85fab9bc79a2c286dbe6f87f590438edff0936",
+    "cert15_shunia_eq31_n12_exact": "98c763dd5835344da5988d68ebd7274af69a69068110acf84f07fcb7595a582e",
+    "cert16_rounding_implies_invertibility": "10cdb4bdcd5bbf1fbc25279f929f7d3475e6285f167279c8f99827bef3bdeb72"
+  },
+  "manifest_sha256": "09315cd7335d505f489587296ea44ccb817f31288ace6e0ebaa76325abc044be",
+  "zero_float_policy": true
+}

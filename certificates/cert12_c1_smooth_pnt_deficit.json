@@ -1,0 +1,27 @@
+{
+  "cutoff_checks": [
+    {
+      "cutoff_floor": 14,
+      "p_in": 13,
+      "p_out": 17,
+      "y": 10
+    },
+    {
+      "cutoff_floor": 70,
+      "p_in": 67,
+      "p_out": 71,
+      "y": 50
+    },
+    {
+      "cutoff_floor": 141,
+      "p_in": 139,
+      "p_out": 149,
+      "y": 100
+    }
+  ],
+  "deficit_constant_formula": "4*(sqrt(2) - 1)",
+  "exact_rational_bracket": [
+    "1656/1000",
+    "1657/1000"
+  ]
+}
